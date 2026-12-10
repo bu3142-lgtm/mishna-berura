@@ -13,7 +13,8 @@ const chapterKey=suffix=>`mb${data.chapter}-${suffix}`;
 const getSaved=k=>{try{return localStorage.getItem(k)}catch{return null}};
 const save=(k,v)=>{try{localStorage.setItem(k,String(v))}catch{}};
 const allComments=()=>data.seifim.flatMap(s=>s.comments.map(c=>({...c,seif:s.n})));
-function marked(s,interactive=true){return (interactive?readerHTML(s):escapeHTML(s)).replace(/([^\s{}]+)((?:\{\{[^}]+\}\})+)([.,;:!?]?)/g,(_,word,marks,punctuation)=>{const at=word.lastIndexOf('\u00ad'),prefix=word.slice(0,at+1),tail=word.slice(at+1);const refs=[...marks.matchAll(/\{\{([^}]+)\}\}/g)].map(([,letter])=>interactive?`<button class="note-ref" data-letter="${letter}" aria-label="Пояснение Мишны Бруры ${letter}">${letter}</button>`:`<sup class="note-ref">${letter}</sup>`).join('');return `${prefix}<span class="annotated-word">${tail}${refs}${punctuation}</span>`})}
+const attachMarks=s=>String(s).replace(/(^|[\s(«„\[])((?:\{\{[^}]+\}\})+)((?:[—–]\s+)?)((?:[А-Яа-яЁё]{1,2}\s+){0,2})([^\s{}]+)/g,(_,pre,marks,dash,short,word)=>{const m=word.match(/^(.*?)([.,;:!?»“"')\]…]*)$/);return pre+dash+short+m[1]+marks+m[2]});
+function marked(s,interactive=true){s=attachMarks(s);return (interactive?readerHTML(s):escapeHTML(s)).replace(/([^\s{}]+)((?:\{\{[^}]+\}\})+)([.,;:!?]?)/g,(_,word,marks,punctuation)=>{const at=word.lastIndexOf('\u00ad'),prefix=word.slice(0,at+1),tail=word.slice(at+1);const refs=[...marks.matchAll(/\{\{([^}]+)\}\}/g)].map(([,letter])=>interactive?`<button class="note-ref" data-letter="${letter}" aria-label="Пояснение Мишны Бруры ${letter}">${letter}</button>`:`<sup class="note-ref">${letter}</sup>`).join('');return `${prefix}<span class="annotated-word">${tail}${refs}${punctuation}</span>`})}
 const printHeLaw=()=>!!$('#printHeLaw')?.checked;
 const printHeComm=()=>!!$('#printHeComm')?.checked;
 const printHebrew=()=>printHeLaw()||printHeComm();
